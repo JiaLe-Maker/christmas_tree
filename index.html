@@ -50,7 +50,7 @@ const AUDIO_FILE='music.m4a';
 const music=new Audio(AUDIO_FILE);music.loop=true;
 function playMusicFromStart(){music.currentTime=0;music.play().catch(()=>{})}
 const cv=document.getElementById('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
-const TO="To: Penelope and Alexander",WISH=["Wishing you peace, love, and joy", "May all your wishes come true,", "May each day be warm and bright.", "Merry Christmas"];
+const TO="To: Penelope and Alexander",WISH=["Wishing you peace, love, and joy", "May all your wishes come true", "May each day be warm and bright", "Merry Christmas"];
 const THEMES=[[[190, 235, 255], [185, 150, 240], [255, 180, 215]], [[255, 190, 220], [255, 150, 200], [255, 220, 235]], [[150, 220, 255], [110, 190, 255], [225, 245, 255]], [[255, 205, 120], [255, 180, 80], [255, 235, 185]], [[140, 240, 200], [90, 210, 170], [215, 255, 235]], [[190, 160, 255], [160, 120, 240], [230, 215, 255]]];
 const TOPS=['moon','heart','star','snow','crown'],CN='20px KaiTi,"Kaiti SC",STKaiti,"Microsoft YaHei","PingFang SC",serif';
 const rnd=Math.random,U=(a,b)=>a+rnd()*(b-a),gs=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(TAU*rnd());
