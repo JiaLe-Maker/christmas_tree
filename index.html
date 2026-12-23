@@ -9,28 +9,16 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:#06060f;display:flex;flex-direction:column;overflow:hidden;font:13px system-ui,sans-serif}
 #wrap{flex:1;min-height:0;position:relative}
-canvas{position:absolute;width:100%;height:100%;object-fit:contain;cursor:pointer}
-#spotify-wrap{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:10px;width:min(300px,calc(100% - 20px));height:80px;overflow:hidden;border-radius:12px}
+canvas{position:absolute;width:100%;height:100%;object-fit:fill;cursor:pointer}
 </style>
-<div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas><div id="spotify-wrap"><div id="spotify"></div></div></div>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+<div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas></div>
 <script>
 // Add image paths here (files can live in a nearby photos/ folder).
 const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg'];
-// Spotify track ID. Playback starts from the gift tap through Spotify's player API.
-const SPOTIFY_TRACK='0lizgQ7Qw35od7CYaoMBZb';
-let spotifyController=null,spotifyPlayPending=false,spotifyRepeating=false;
-window.onSpotifyIframeApiReady=api=>api.createController(document.getElementById('spotify'),{uri:`spotify:track:${SPOTIFY_TRACK}`,width:300,height:80},controller=>{
-  spotifyController=controller;
-  controller.addListener('playback_started',()=>spotifyRepeating=false);
-  controller.addListener('playback_update',event=>{
-    const state=event.data;if(state.isPaused&&state.duration>0&&state.position>=state.duration-1500){
-      if(spotifyRepeating)return;spotifyRepeating=true;controller.seek(0);Promise.resolve(controller.play()).catch(()=>{})
-    }
-  });
-  if(spotifyPlayPending){spotifyPlayPending=false;playSpotify()}
-});
-function playSpotify(){if(!spotifyController){spotifyPlayPending=true;return}try{spotifyController.seek(0);Promise.resolve(spotifyController.play()).catch(()=>{})}catch{}}
+// Put your audio recording beside this file and name it music.mp3.
+const AUDIO_FILE='music.mp3';
+const music=new Audio(AUDIO_FILE);music.loop=true;
+function playMusicFromStart(){music.currentTime=0;music.play().catch(()=>{})}
 const cv=document.getElementById('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
 const TO="To: Penelope and Alexander",WISH=["Wishing you peace, love, and joy", "May all your wishes come true,", "May each day be warm and bright.", "Merry Christmas"];
 const THEMES=[[[190, 235, 255], [185, 150, 240], [255, 180, 215]], [[255, 190, 220], [255, 150, 200], [255, 220, 235]], [[150, 220, 255], [110, 190, 255], [225, 245, 255]], [[255, 205, 120], [255, 180, 80], [255, 235, 185]], [[140, 240, 200], [90, 210, 170], [215, 255, 235]], [[190, 160, 255], [160, 120, 240], [230, 215, 255]]];
@@ -180,7 +168,7 @@ function layout(){
   bc.width=W;bc.height=H;buf=bx.createImageData(W,H);bgs=[]
 }
 PHOTO_FILES.forEach(src=>{const image=new Image();image.onload=()=>photos.push(image);image.src=src});
-function open(){if(opened===null)opened=0;playSpotify()}
+function open(){if(opened===null)opened=0;playMusicFromStart()}
 cv.onclick=open;
 addEventListener('keydown',e=>{if(e.key=='Enter')open()});
 addEventListener('resize',layout);
