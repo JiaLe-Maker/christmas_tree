@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Merry Christmas</title>
-<meta name="claude:search" content="An animated Christmas greeting card. Tap the gift box and light dust gathers into a spinning particle tree with a ribbon, ornaments, a reindeer and a typed Chinese wish. Buttons change colours, tree topper and background.">
+<meta name="claude:search" content="An animated Christmas greeting card with photos and music configured in the source code.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
@@ -10,21 +10,20 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:#06060f;display:flex;flex-direction:column;overflow:hidden;font:13px system-ui,sans-serif}
 #wrap{flex:1;min-height:0;position:relative}
 canvas{position:absolute;width:100%;height:100%;object-fit:contain;cursor:pointer}
-#bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px;visibility:hidden}
-button{background:#17142a;color:#e8defa;border:1px solid #4a3f6b;border-radius:16px;padding:6px 12px;font:inherit;cursor:pointer}
-button.dot{width:26px;height:26px;padding:0;border:2px solid transparent}
-button.dot.on{border-color:#fff}
 </style>
 <div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas></div>
-<div id="bar"></div>
 <script>
-const cv=document.getElementById('c'),g=cv.getContext('2d'),bar=document.getElementById('bar'),TAU=Math.PI*2;
+// Add image paths here (files can live in a nearby photos/ folder).
+const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg'];
+// Put your music file beside this HTML file and set its filename here.
+const MUSIC_FILE='https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn?si=f64edea5bd0d4fa0';
+const cv=document.getElementById('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
 const TO="To: Penelope and Alexander",WISH=["Wishing you peace, love, and joy", "May all your wishes come true,", "May each day be warm and bright.", "Merry Christmas"];
 const THEMES=[[[190, 235, 255], [185, 150, 240], [255, 180, 215]], [[255, 190, 220], [255, 150, 200], [255, 220, 235]], [[150, 220, 255], [110, 190, 255], [225, 245, 255]], [[255, 205, 120], [255, 180, 80], [255, 235, 185]], [[140, 240, 200], [90, 210, 170], [215, 255, 235]], [[190, 160, 255], [160, 120, 240], [230, 215, 255]]];
 const TOPS=['moon','heart','star','snow','crown'],CN='20px KaiTi,"Kaiti SC",STKaiti,"Microsoft YaHei","PingFang SC",serif';
 const rnd=Math.random,U=(a,b)=>a+rnd()*(b-a),gs=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(TAU*rnd());
 const cl=v=>v<0?0:v>1?1:v,ease=v=>{v=cl(v);return v*v*(3-2*v)},rad=h=>8+225*h**.92,rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mul=(c,m)=>c.map(v=>v*m);
-let W,H,CX,TOP,BASE,tall,bgs,buf,theme=0,topper=0,scene=1,album=false,clock=0,opened=null,paused=false,last=0;
+let W,H,CX,TOP,BASE,tall,bgs,buf,theme=0,topper=0,scene=1,clock=0,opened=null,paused=false,last=0,photos=[];
 const bc=document.createElement('canvas'),bx=bc.getContext('2d');
 function col(h){const s=THEMES[theme],v=cl(1-h)*2,i=Math.min(v|0,1),f=v-i;return s[i].map((a,j)=>a+(s[i+1][j]-a)*f)}
 const lighter=on=>g.globalCompositeOperation=on?'lighter':'source-over';
@@ -122,17 +121,10 @@ function ribbon(t,front){
   for(const [w,cc] of [[11,mul(c,.12)],[6,mul(c,.3)],[2,c.map(v=>v*.5+125)]]){g.lineWidth=w;g.strokeStyle=rgb(mul(cc,d));g.stroke(path)}
   lighter();if(front)glow(px,py,22,[255,245,255])
 }
-function ornaments(t,front){
-  const k=cl((t-6.5)/1.5);if(!k||album)return;
-  for(let i=0;i<14;i++){const h=.2+.72*i/13,a=i*2.399963,[x,z]=spin(rad(h)*.8*Math.cos(a),rad(h)*.8*Math.sin(a));if((z>=0)!=front)continue;
-    const d=.75+.25*z/225,r=Math.max(3,14*d*k),X=CX+x,Y=TOP+h*483+z*.14,c=[[255,185,90],[255,130,170],[150,200,255],[200,160,255]][i%4];
-    glow(X,Y,r*2.2,c,.45*d);dot(X,Y,r,rgb(mul(c,d)));dot(X-r/3,Y-r/3,r/3,'#fffaf0')}
-}
 function cards(t,front){
-  if(!album||t<=8)return;
-  for(let i=0;i<10;i++){const a=clock*.5+i*TAU/10,z=Math.sin(a);if((z>=0)!=front)continue;const s=68+32*z;
-    g.save();g.translate(CX+(tall?200:255)*Math.cos(a),TOP+168+(i%4)*55+30*z);g.rotate(Math.sin(i*7)*.14);g.globalAlpha=(185+70*z)/255;
-    g.fillStyle='#faf5fa';g.fillRect(-s/2,-s*.6,s,s*1.2);g.fillStyle=rgb(col(i/10));g.fillRect(5-s/2,5-s*.6,s-10,s-10);glow(0,-s*.1,s/3,[255,255,255]);g.restore()}
+  if(!photos.length||t<=7)return;
+  photos.forEach((photo,i)=>{const a=clock*.38+i*TAU/photos.length,z=Math.sin(a);if((z>=0)!=front)return;const s=cl((t-7)/1.2)*(60+24*z),x=CX+(tall?180:250)*Math.cos(a),y=TOP+130+(i%4)*64+35*z;
+    if(!s)return;g.save();g.translate(x,y);g.rotate(Math.sin(i*7)*.1);g.globalAlpha=.72+.28*z;g.shadowColor='#080611';g.shadowBlur=14;g.fillStyle='#fff9f3';g.fillRect(-s/2-5,-s*.52-5,s+10,s*1.04+10);g.shadowBlur=0;g.beginPath();g.rect(-s/2,-s*.52,s,s*1.04);g.clip();g.drawImage(photo,-s/2,-s*.52,s,s*1.04);g.restore()})
 }
 function crownTop(t){
   const k=ease(t-10.4);if(!k)return;const c=col(1),j=(1-k)*90+.3;
@@ -161,9 +153,9 @@ function greeting(t){
 function draw(){
   const t=opened??-1;g.drawImage(bgs[scene]||=background(scene),0,0);
   if(t<0){glow(CX,TOP-14,210,col(.8),.15);text('Merry Christmas',CX,TOP-50,'76px "Great Vibes",cursive','#ffe1e8');text(TO,CX,TOP+66,CN,'#cdaafa');text('Tap the gift box to open',CX,BASE-40,CN,'#cdaafa')}
-  meteors(t);ground(t);ribbon(t,false);cards(t,false);ornaments(t,false);
+  meteors(t);ground(t);ribbon(t,false);cards(t,false);
   tree(t);bx.putImageData(buf,0,0);lighter(1);g.drawImage(bc,0,0);lighter();buf.data.fill(0);
-  ornaments(t,true);ribbon(t,true);cards(t,true);crownTop(t);if(t<1.5)gift(t);spiral(t);reindeer(t);greeting(t);
+  ribbon(t,true);cards(t,true);crownTop(t);if(t<1.5)gift(t);spiral(t);reindeer(t);greeting(t);
   for(const [x,y,z] of snow)dot((x*W+Math.sin(clock+z*20)*18+W)%W,(y*H+clock*(15+30*z))%H,z>.85?2:1,'#c8c8e1')
 }
 function layout(){
@@ -171,14 +163,11 @@ function layout(){
   W=tall?520:1280;H=tall?1040:720;CX=W/2;TOP=tall?172:132;BASE=TOP+483;
   cv.width=bc.width=W;cv.height=bc.height=H;buf=bx.createImageData(W,H);bgs=[]
 }
-function btn(label,fn,cls){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(cls)b.className=cls;bar.append(b);return b}
-const dots=THEMES.map((s,i)=>{const b=btn('',()=>setTheme(i),'dot'+(i?'':' on'));b.style.background=rgb(s[1]);b.setAttribute('aria-label','Colour '+(i+1));return b});
-function setTheme(i){theme=i;dots.forEach((b,j)=>b.classList.toggle('on',i==j))}
-const act={r:()=>{opened=0;paused=false},' ':()=>paused=!paused,t:()=>topper=(topper+1)%5,b:()=>scene=(scene+1)%4,a:()=>album=!album,c:()=>setTheme((theme+1)%THEMES.length),u:()=>bar.style.visibility=bar.style.visibility=='visible'?'hidden':'visible'};
-[['Replay','r'],['Pause',' '],['Topper','t'],['Background','b'],['Album','a']].forEach(([n,k])=>btn(n,act[k]));
-function open(){if(opened===null){opened=0;bar.style.visibility='visible'}}
+PHOTO_FILES.forEach(src=>{const image=new Image();image.onload=()=>photos.push(image);image.src=src});
+const music=new Audio(MUSIC_FILE);music.loop=true;
+function open(){if(opened===null){opened=0;music.play().catch(()=>{})}}
 cv.onclick=open;
-addEventListener('keydown',e=>{if(e.target.tagName=='BUTTON')return;if(e.key=='Enter')open();else if(opened!==null&&act[e.key.toLowerCase()]){e.preventDefault();act[e.key.toLowerCase()]()}});
+addEventListener('keydown',e=>{if(e.key=='Enter')open()});
 addEventListener('resize',layout);
 function loop(ts){
   requestAnimationFrame(loop);if(ts-last<32)return;const dt=Math.min((ts-last)/1000,.1);last=ts;
