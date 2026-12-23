@@ -10,8 +10,20 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:#06060f;display:flex;flex-direction:column;overflow:hidden;font:13px system-ui,sans-serif}
 #wrap{flex:1;min-height:0;position:relative}
 canvas{position:absolute;width:100%;height:100%;object-fit:fill;cursor:pointer}
+#viewer{padding:0;border:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+#viewer::backdrop{background:rgba(4,4,12,.87)}
+#viewer img{display:block;width:auto;height:auto;max-width:94vw;max-height:calc(100dvh - 136px);border-radius:8px}
+#viewer button{position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border:0;border-radius:50%;background:#ffffff24;color:white;font:30px/1 system-ui;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+  #viewer[open] img{animation:expand 240ms cubic-bezier(.2,.8,.2,1)}
+  @keyframes expand{from{transform:translate(var(--dx),var(--dy)) scale(var(--zoom))}}
+}
 </style>
 <div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas></div>
+<dialog id="viewer" aria-label="Enlarged photo">
+  <button type="button" aria-label="Close photo" autofocus>×</button>
+  <img alt="Christmas album photo">
+</dialog>
 <script>
 // Add image paths here (files can live in a nearby photos/ folder).
 const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg','photos/photo4.jpg','photos/photo5.jpg'];
@@ -123,11 +135,13 @@ function ribbon(t,front){
   for(const [w,cc] of [[11,mul(c,.12)],[6,mul(c,.3)],[2,c.map(v=>v*.5+125)]]){g.lineWidth=w;g.strokeStyle=rgb(mul(cc,d));g.stroke(path)}
   lighter();if(front)glow(px,py,22,[255,245,255])
 }
+const photoFrames=[];
 function cards(t,front){
   if(!photos.length||t<=7)return;
   photos.forEach((photo,i)=>{const a=clock*.38+i*TAU/photos.length,z=Math.sin(a);if((z>=0)!=front)return;const s=cl((t-7)/1.2)*(60+24*z),x=CX+(tall?180:250)*Math.cos(a),y=TOP+130+(i%4)*64+35*z;
     if(!s)return;g.save();g.translate(x,y);g.rotate(Math.sin(i*7)*.1);g.globalAlpha=.72+.28*z;g.shadowColor='#080611';g.shadowBlur=14;g.fillStyle='#fff9f3';
     const ratio=photo.naturalWidth/photo.naturalHeight,w=s*Math.sqrt(ratio),h=w/ratio;
+    photoFrames.push({photo,x,y,w,h,inverse:g.getTransform().inverse()});
     g.fillRect(-w/2-5,-h/2-5,w+10,h+10);g.shadowBlur=0;
     g.drawImage(photo,-w/2,-h/2,w,h);g.restore()})
 }
@@ -156,6 +170,7 @@ function greeting(t){
   [TO,...WISH].forEach((s,i)=>{if(n>0)text(s.slice(0,n),x,y+82+(i?12+i*(tall?32:36):0),CN,rgb(col(i?.9:.6)),s);n-=s.length})
 }
 function draw(){
+  photoFrames.length=0;
   const t=opened??-1;g.drawImage(bgs[scene]||=background(scene),0,0);
   if(t<0){glow(CX,TOP-14,210,col(.8),.15);text('Merry Christmas',CX,TOP-50,'76px "Great Vibes",cursive','#ffe1e8');text(TO,CX,TOP+66,CN,'#cdaafa');text('Tap the gift box to open',CX,BASE-40,CN,'#cdaafa')}
   meteors(t);ground(t);ribbon(t,false);cards(t,false);
@@ -171,9 +186,44 @@ function layout(){
   bc.width=W;bc.height=H;buf=bx.createImageData(W,H);bgs=[]
 }
 PHOTO_FILES.forEach(src=>{const image=new Image();image.onload=()=>photos.push(image);image.src=src});
-function open(){if(opened===null)opened=0;playMusicFromStart()}
-cv.onclick=open;
-addEventListener('keydown',e=>{if(e.key=='Enter')open()});
+const viewer=document.getElementById('viewer'),preview=viewer.querySelector('img');
+function frameAt(event){
+  const rect=cv.getBoundingClientRect();
+  const point=new DOMPoint((event.clientX-rect.left)*cv.width/rect.width,
+                           (event.clientY-rect.top)*cv.height/rect.height);
+  // Check the last painted frame first, including its rotated white border.
+  for(let i=photoFrames.length-1;i>=0;i--){
+    const frame=photoFrames[i],local=point.matrixTransform(frame.inverse);
+    if(Math.abs(local.x)<=frame.w/2+5 && Math.abs(local.y)<=frame.h/2+5)return frame;
+  }
+}
+function enlarge(frame){
+  const rect=cv.getBoundingClientRect();
+  preview.src=frame.photo.src;
+  viewer.showModal();
+  preview.style.setProperty('--dx',(rect.left+frame.x*rect.width/W-innerWidth/2)+'px');
+  preview.style.setProperty('--dy',(rect.top+frame.y*rect.height/H-innerHeight/2)+'px');
+  preview.style.setProperty('--zoom',frame.w*rect.width/W/preview.offsetWidth);
+  paused=true;
+}
+viewer.onclick=e=>{if(e.target!==preview)viewer.close()};
+viewer.onclose=()=>{paused=false};
+function openGift(){
+  if(opened!==null)return;
+  opened=0;
+  playMusicFromStart()
+}
+// Remember the photo under the finger even if it moves before release.
+let pressed;
+cv.onpointerdown=e=>{pressed=frameAt(e)};
+cv.onpointercancel=()=>{pressed=null};
+cv.onclick=e=>{
+  const frame=pressed||frameAt(e);
+  pressed=null;
+  if(frame)enlarge(frame);
+  else openGift()
+};
+addEventListener('keydown',e=>{if(!viewer.open && e.key==='Enter')openGift()});
 addEventListener('resize',layout);
 function loop(ts){
   requestAnimationFrame(loop);if(ts-last<32)return;const dt=Math.min((ts-last)/1000,.1);last=ts;
