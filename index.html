@@ -18,8 +18,26 @@ canvas{position:absolute;width:100%;height:100%;object-fit:fill;cursor:pointer}
   #viewer[open] img{animation:expand 240ms cubic-bezier(.2,.8,.2,1)}
   @keyframes expand{from{transform:translate(var(--dx),var(--dy)) scale(var(--zoom))}}
 }
+#signature{
+  position:absolute;right:5%;bottom:7%;width:19%;height:24%;
+  pointer-events:none;opacity:0;transition:opacity .9s;
+  filter:drop-shadow(0 0 3px #ffd4ed);
+}
+@media (orientation:portrait){
+  #signature{right:7%;bottom:1.5%;width:30%;height:8%}
+}
 </style>
-<div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas></div>
+<div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas>
+  <svg id="signature" viewBox="140 480 1280 724" preserveAspectRatio="xMaxYMid meet" aria-label="Signature" role="img" overflow="hidden">
+    <defs>
+      <filter id="ink" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 1  -1 0 0 1 0"/>
+        <feMorphology operator="dilate" radius="2"/>
+      </filter>
+    </defs>
+    <image filter="url(#ink)" href="signature.png" width="1536" height="1314"/>
+  </svg>
+</div>
 <dialog id="viewer" aria-label="Enlarged photo">
   <button type="button" aria-label="Close photo" autofocus>×</button>
   <img alt="Christmas album photo">
@@ -161,6 +179,7 @@ function text(s,x,y,font,color,full=s){
   g.font=font;g.textBaseline='top';g.fillStyle=color;g.shadowColor=color;g.shadowBlur=8;
   g.fillText(s,x-g.measureText(full).width/2,y);g.shadowBlur=0
 }
+const signature=document.getElementById('signature');
 function greeting(t){
   if(t<11.4)return;const x=tall?CX:1070,y=tall?BASE+55:168,f='56px "Great Vibes",cursive',p=cl((t-11.4)/1.6);
   g.font=f;const w=g.measureText('Merry Christmas').width,l=x-w/2;
@@ -168,6 +187,7 @@ function greeting(t){
   if(p<1)glow(l+w*p,y+30,20,[255,235,250]);
   let n=Math.floor((t-13)*9);
   [TO,...WISH].forEach((s,i)=>{if(n>0)text(s.slice(0,n),x,y+82+(i?12+i*(tall?32:36):0),CN,rgb(col(i?.9:.6)),s);n-=s.length})
+  if(n>=0 && !signature.style.opacity)signature.style.opacity='1';
 }
 function draw(){
   photoFrames.length=0;
