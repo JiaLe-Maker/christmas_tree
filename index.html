@@ -55,7 +55,7 @@ const THEMES=[[[190, 235, 255], [185, 150, 240], [255, 180, 215]], [[255, 190, 2
 const TOPS=['moon','heart','star','snow','crown'],CN='20px KaiTi,"Kaiti SC",STKaiti,"Microsoft YaHei","PingFang SC",serif';
 const rnd=Math.random,U=(a,b)=>a+rnd()*(b-a),gs=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(TAU*rnd());
 const cl=v=>v<0?0:v>1?1:v,ease=v=>{v=cl(v);return v*v*(3-2*v)},rad=h=>8+225*h**.92,rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,mul=(c,m)=>c.map(v=>v*m);
-let W,H,CX,TOP,BASE,tall,bgs,buf,theme=0,topper=0,scene=1,clock=0,opened=null,paused=false,last=0,photos=[];
+let W,H,CX,TOP,BASE,tall,bgs,buf,theme=1,topper=0,scene=1,clock=0,opened=null,paused=false,last=0,photos=[];
 const bc=document.createElement('canvas'),bx=bc.getContext('2d');
 function col(h){const s=THEMES[theme],v=cl(1-h)*2,i=Math.min(v|0,1),f=v-i;return s[i].map((a,j)=>a+(s[i+1][j]-a)*f)}
 const lighter=on=>g.globalCompositeOperation=on?'lighter':'source-over';
