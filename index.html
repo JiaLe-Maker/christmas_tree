@@ -10,13 +10,19 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:#06060f;display:flex;flex-direction:column;overflow:hidden;font:13px system-ui,sans-serif}
 #wrap{flex:1;min-height:0;position:relative}
 canvas{position:absolute;width:100%;height:100%;object-fit:contain;cursor:pointer}
+#spotify{display:none!important;width:0;height:0;overflow:hidden}
 </style>
-<div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas></div>
+<div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas><div id="spotify" aria-hidden="true"></div></div>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <script>
 // Add image paths here (files can live in a nearby photos/ folder).
 const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg'];
-// Put your music file beside this HTML file and set its filename here.
-const MUSIC_FILE='https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn?si=f64edea5bd0d4fa0';
+// Spotify track ID. Playback starts from the gift tap through Spotify's player API.
+const SPOTIFY_TRACK='0lizgQ7Qw35od7CYaoMBZb';
+let spotifyController=null,spotifyPlayPending=false;
+window.onSpotifyIframeApiReady=api=>api.createController(document.getElementById('spotify'),{uri:`spotify:track:${SPOTIFY_TRACK}`,width:300,height:80},controller=>{
+  spotifyController=controller;spotifyPlayPending=false;Promise.resolve(spotifyController.play()).catch(()=>{})
+});
 const cv=document.getElementById('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
 const TO="To: Penelope and Alexander",WISH=["Wishing you peace, love, and joy", "May all your wishes come true,", "May each day be warm and bright.", "Merry Christmas"];
 const THEMES=[[[190, 235, 255], [185, 150, 240], [255, 180, 215]], [[255, 190, 220], [255, 150, 200], [255, 220, 235]], [[150, 220, 255], [110, 190, 255], [225, 245, 255]], [[255, 205, 120], [255, 180, 80], [255, 235, 185]], [[140, 240, 200], [90, 210, 170], [215, 255, 235]], [[190, 160, 255], [160, 120, 240], [230, 215, 255]]];
@@ -164,8 +170,7 @@ function layout(){
   cv.width=bc.width=W;cv.height=bc.height=H;buf=bx.createImageData(W,H);bgs=[]
 }
 PHOTO_FILES.forEach(src=>{const image=new Image();image.onload=()=>photos.push(image);image.src=src});
-const music=new Audio(MUSIC_FILE);music.loop=true;
-function open(){if(opened===null){opened=0;music.play().catch(()=>{})}}
+function open(){if(opened===null)opened=0;if(spotifyController)spotifyController.play();else spotifyPlayPending=true}
 cv.onclick=open;
 addEventListener('keydown',e=>{if(e.key=='Enter')open()});
 addEventListener('resize',layout);
