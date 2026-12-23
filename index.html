@@ -189,6 +189,47 @@ function greeting(t){
   [TO,...WISH].forEach((s,i)=>{if(n>0)text(s.slice(0,n),x,y+82+(i?12+i*(tall?32:36):0),CN,rgb(col(i?.9:.6)),s);n-=s.length})
   if(n>=0 && !signature.style.opacity)signature.style.opacity='1';
 }
+const themeNames=['mix','pink','ice','gold','mint','violet'];
+const CODE=[
+  [0,'# Christmas Eve'],[.2,'tree = Pine(color="{c}")'],[.4,''],
+  [.6,'light = gift.open()'],[1.2,'await light.spiral()'],
+  [3,'dust = light.scatter()'],[4.2,'await dust.gather()'],[4.4,''],
+  [5.5,'tree.form_from(dust)'],[7,''],[7.6,'await tree.wrap(ribbon)'],
+  [10.4,'tree.top = {top}(dust)'],[11.4,'write("Merry Christmas")']
+];
+let showCode=true;
+function codePanel(t){
+  if(!showCode || t<0)return;
+  // Keep the latest three statements above the tree on portrait screens.
+  const visible=[];
+  CODE.forEach(([start,src],i)=>{
+    if(start<=t && (!tall || src))visible.push(i)
+  });
+  const rows=tall?visible.slice(-3):visible;
+  g.save();
+  g.translate(tall?16:30,tall?12:30);
+  g.font=(tall?15:14)+'px Menlo,Consolas,monospace';
+  g.textBaseline='top';
+  g.fillStyle='#dcd7e8';g.fillText('christmas.py',0,0);
+  g.fillStyle='#514565';g.fillRect(0,22,280,1);
+  g.fillStyle='#f582be';g.fillRect(0,22,115,2);
+  rows.forEach((i,row)=>{
+    const [start,src]=CODE[i],y=33+row*(tall?20:26);
+    const line=src.replace('{c}',themeNames[theme]).replace('{top}',TOPS[topper])
+      .slice(0,Math.floor((t-start)*40));
+    g.fillStyle='#a49bbd';g.fillText(String(i+1).padStart(2),8,y);
+    let x=36;
+    for(const part of line.match(/"[^"]*"?|[^"]+/g)||[]){
+      g.fillStyle=part.startsWith('#')?'#aaa1bd':part.startsWith('"')?'#f58cbe':'#dcd7e8';
+      g.fillText(part,x,y);x+=g.measureText(part).width
+    }
+    if(row===rows.length-1){
+      g.fillStyle='#f578b4';g.fillRect(0,y,3,16);
+      if(Math.floor(t*2)%2){g.fillStyle='white';g.fillRect(x+2,y,2,15)}
+    }
+  });
+  g.restore()
+}
 function draw(){
   photoFrames.length=0;
   const t=opened??-1;g.drawImage(bgs[scene]||=background(scene),0,0);
@@ -197,6 +238,7 @@ function draw(){
   tree(t);bx.putImageData(buf,0,0);lighter(1);g.drawImage(bc,0,0);lighter();buf.data.fill(0);
   ribbon(t,true);cards(t,true);crownTop(t);if(t<1.5)gift(t);spiral(t);reindeer(t);greeting(t);
   for(const [x,y,z] of snow)dot((x*W+Math.sin(clock+z*20)*18+W)%W,(y*H+clock*(15+30*z))%H,z>.85?2:1,'#c8c8e1')
+  codePanel(t);
 }
 function layout(){
   const now=innerHeight>innerWidth;if(now===tall)return;tall=now;
@@ -243,7 +285,11 @@ cv.onclick=e=>{
   if(frame)enlarge(frame);
   else openGift()
 };
-addEventListener('keydown',e=>{if(!viewer.open && e.key==='Enter')openGift()});
+addEventListener('keydown',e=>{
+  if(viewer.open || e.ctrlKey || e.metaKey || e.altKey)return;
+  if(e.key==='Enter')openGift();
+  if(!e.repeat && e.key.toLowerCase()==='h')showCode=!showCode;
+});
 addEventListener('resize',layout);
 function loop(ts){
   requestAnimationFrame(loop);if(ts-last<32)return;const dt=Math.min((ts-last)/1000,.1);last=ts;
