@@ -27,8 +27,8 @@ canvas{position:absolute;width:100%;height:100%;object-fit:fill;cursor:pointer}
 <script>
 // Add image paths here (files can live in a nearby photos/ folder).
 const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg','photos/photo4.jpg','photos/photo5.jpg'];
-// Put your audio recording beside this file and name it music.mp3.
-const AUDIO_FILE='music.mp3';
+// Put your audio recording beside this file and name it music.m4a.
+const AUDIO_FILE='music.m4a';
 const music=new Audio(AUDIO_FILE);music.loop=true;
 function playMusicFromStart(){music.currentTime=0;music.play().catch(()=>{})}
 const cv=document.getElementById('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
