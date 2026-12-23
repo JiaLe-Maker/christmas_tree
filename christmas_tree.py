@@ -16,8 +16,8 @@ rng = np.random.default_rng(7)
 
 # ---------- text you can change ----------
 TO = "To: Penelope and Alexander"
-WISH = ["Wishing you peace, love, and joy", "May all your wishes come true,",
-        "May each day be warm and bright.", "Merry Christmas"]
+WISH = ["Wishing you peace, love, and joy", "May all your wishes come true",
+        "May each day be warm and bright", "Merry Christmas"]
 CODE = [(0.0, "# Christmas Eve"), (0.2, 'tree = Pine(color="{c}")'), (0.4, ""),
         (0.6, "light = gift.open()"), (1.2, "await light.spiral()"),
         (3.0, "dust = light.scatter()"), (4.2, "await dust.gather()"), (4.4, ""),

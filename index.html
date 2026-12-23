@@ -14,7 +14,7 @@ canvas{position:absolute;width:100%;height:100%;object-fit:fill;cursor:pointer}
 <div id="wrap"><canvas id="c" tabindex="0" aria-label="Christmas gift. Tap to open."></canvas></div>
 <script>
 // Add image paths here (files can live in a nearby photos/ folder).
-const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg'];
+const PHOTO_FILES=['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg','photos/photo4.jpg','photos/photo5.jpg'];
 // Put your audio recording beside this file and name it music.mp3.
 const AUDIO_FILE='music.mp3';
 const music=new Audio(AUDIO_FILE);music.loop=true;
@@ -126,7 +126,10 @@ function ribbon(t,front){
 function cards(t,front){
   if(!photos.length||t<=7)return;
   photos.forEach((photo,i)=>{const a=clock*.38+i*TAU/photos.length,z=Math.sin(a);if((z>=0)!=front)return;const s=cl((t-7)/1.2)*(60+24*z),x=CX+(tall?180:250)*Math.cos(a),y=TOP+130+(i%4)*64+35*z;
-    if(!s)return;g.save();g.translate(x,y);g.rotate(Math.sin(i*7)*.1);g.globalAlpha=.72+.28*z;g.shadowColor='#080611';g.shadowBlur=14;g.fillStyle='#fff9f3';g.fillRect(-s/2-5,-s*.52-5,s+10,s*1.04+10);g.shadowBlur=0;g.beginPath();g.rect(-s/2,-s*.52,s,s*1.04);g.clip();g.drawImage(photo,-s/2,-s*.52,s,s*1.04);g.restore()})
+    if(!s)return;g.save();g.translate(x,y);g.rotate(Math.sin(i*7)*.1);g.globalAlpha=.72+.28*z;g.shadowColor='#080611';g.shadowBlur=14;g.fillStyle='#fff9f3';
+    const ratio=photo.naturalWidth/photo.naturalHeight,w=s*Math.sqrt(ratio),h=w/ratio;
+    g.fillRect(-w/2-5,-h/2-5,w+10,h+10);g.shadowBlur=0;
+    g.drawImage(photo,-w/2,-h/2,w,h);g.restore()})
 }
 function crownTop(t){
   const k=ease(t-10.4);if(!k)return;const c=col(1),j=(1-k)*90+.3;
